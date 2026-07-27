@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Опрос для тебя</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Подключаем библиотеку EmailJS -->
+    <script type="text/javascript" src="https://jsdelivr.net"></script>
+</head>
+<body>
+
+    <div class="card" id="quiz-container">
+        <!-- Шаг 1: Приветствие -->
+        <div class="step active" id="step-1">
+            <h1>Привет! 😊</h1>
+            <p>У меня есть к тебе один небольшой, но очень важный вопрос.</p>
+            <button class="btn" onclick="nextStep(2)">Начать опрос</button>
+        </div>
+
+        <!-- Шаг 2: Главный вопрос (с фейковой кнопкой "Нет") -->
+        <div class="step" id="step-2">
+            <h2>Ты согласна пойти со мной погулять 01.08.2026?</h2>
+            <div class="btn-group">
+                <button class="btn btn-yes" onclick="nextStep(3)">Да</button>
+                <button class="btn btn-no" id="fake-no-btn">Нет</button>
+            </div>
+        </div>
+
+        <!-- Шаг 3: Время -->
+        <div class="step" id="step-3">
+            <h2>В какое время тебе будет удобно?</h2>
+            <input type="text" id="ans-time" placeholder="Например: в 18:00..." autocomplete="off">
+            <button class="btn" onclick="nextStep(4)">Далее</button>
+        </div>
+
+        <!-- Шаг 4: Место -->
+        <div class="step" id="step-4">
+            <h2>В какое место ты хотела бы сходить?</h2>
+            <input type="text" id="ans-place" placeholder="Например: в парк, кафе..." autocomplete="off">
+            <button class="btn" onclick="nextStep(5)">Далее</button>
+        </div>
+
+        <!-- Шаг 5: Место встречи -->
+        <div class="step" id="step-5">
+            <h2>Где мы встретимся?</h2>
+            <input type="text" id="ans-meeting" placeholder="Например: у метро, возле ТЦ..." autocomplete="off">
+            <button class="btn" onclick="sendResults()">Завершить</button>
+        </div>
+
+        <!-- Шаг 6: Финал -->
+        <div class="step" id="step-6">
+            <h1>Очень рад, что ты согласилась! &lt;3</h1>
+            <h2 class="final-text">Встретимся в этом месте в это время!</h2>
+        </div>
+    </div>
+
+    <script>
+        // Инициализация EmailJS (Вставь свой Public Key здесь)
+        emailjs.init("67lrHCPa2LNSz4hfA");
+
+        // Функция переключения шагов опроса
+        function nextStep(stepNumber) {
+            document.querySelectorAll('.step').forEach(step => step.classList.remove('active'));
+            document.getElementById(`step-${stepNumber}`).classList.add('active');
+        }
+
+        // Поведение фейковой кнопки "Нет"
+        const noBtn = document.getElementById('fake-no-btn');
+        noBtn.addEventListener('click', () => {
+            noBtn.classList.add('shake');
+            setTimeout(() => noBtn.classList.remove('shake'), 500);
+        });
+
+        // Функция сбора ответов и отправки на почту
+        function sendResults() {
+            const timeVal = document.getElementById('ans-time').value;
+            const placeVal = document.getElementById('ans-place').value;
+            const meetingVal = document.getElementById('ans-meeting').value;
+
+            // Объект с данными для отправки в EmailJS
+            const templateParams = {
+                time: timeVal,
+                place: placeVal,
+                meeting_point: meetingVal
+            };
+
+            // Отправка (Вставь свои Service ID и Template ID)
+            emailjs.send("service_hnyjplh", "template_ob8mu2r", templateParams)
+                .then(() => {
+                    console.log('Успешно отправлено!');
+                }, (error) => {
+                    console.log('Ошибка при отправке:', error);
+                });
+
+            // Показываем финальный экран в любом случае, чтобы не ломать романтику
+            nextStep(6);
+        }
+    </script>
+</body>
+</html>
